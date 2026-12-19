@@ -9,7 +9,7 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="relative py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
+      className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 sm:mb-10 max-w-2xl">

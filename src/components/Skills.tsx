@@ -13,7 +13,7 @@ const ICON_MAP: Record<SkillGroup['iconName'], typeof Code2> = {
 
 export function Skills() {
   return (
-    <section id="skills" className="relative py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60">
+    <section id="skills" className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60">
       <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-25" />
 
       <div className="relative z-10 mx-auto max-w-6xl">

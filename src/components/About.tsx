@@ -6,7 +6,7 @@ export function About() {
   const snapshotItems = PROFILE.compactPanel.filter((item) => item.label !== 'NAME');
 
   return (
-    <section id="about" className="relative py-14 sm:py-20 px-4 sm:px-6">
+    <section id="about" className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 sm:mb-10">
           <h2 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">

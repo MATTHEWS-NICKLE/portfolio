@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PROFILE } from '../data/profile';
@@ -21,48 +21,57 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const lockUntilRef = useRef<number>(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', onScroll, { passive: true });
-
     const sectionIds = [...NAV_ITEMS.map((item) => item.id), 'contact'];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-40% 0px -45% 0px', threshold: 0.05 },
-    );
+    let rafId = 0;
 
-    const observed = new Set<string>();
-    const observeSections = () => {
+    const updateActive = () => {
+      rafId = 0;
+      setScrolled(window.scrollY > 24);
+
+      if (Date.now() < lockUntilRef.current) return;
+
+      // If near the very bottom of the page, highlight the last reachable nav/contact section
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        setActiveSection('contact');
+        return;
+      }
+
+      const offset = 150;
+      let current: string = sectionIds[0];
       for (const id of sectionIds) {
-        if (observed.has(id)) continue;
         const el = document.getElementById(id);
-        if (el) {
-          observer.observe(el);
-          observed.add(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = id;
         }
+      }
+      setActiveSection(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActive);
       }
     };
 
-    observeSections();
-    const mutationObserver = new MutationObserver(observeSections);
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    updateActive();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
 
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
-      observer.disconnect();
-      mutationObserver.disconnect();
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
   const handleNavClick = (id: string) => {
     setMobileOpen(false);
+    setActiveSection(id);
+    lockUntilRef.current = Date.now() + 700;
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });

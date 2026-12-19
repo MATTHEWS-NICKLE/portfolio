@@ -22,7 +22,7 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden border-t border-stroke/60 py-16 sm:py-24 px-4 sm:px-6"
+      className="relative scroll-mt-24 overflow-hidden border-t border-stroke/60 py-16 sm:py-24 px-4 sm:px-6"
     >
       {/* Subtle cinematic atmosphere matching Hero */}
       <div className="pointer-events-none absolute inset-0">

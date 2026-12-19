@@ -19,11 +19,11 @@ export function Journey() {
   return (
     <section
       id="journey"
-      className="relative py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
+      className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
     >
       <div className="mx-auto max-w-6xl space-y-12">
         {/* Experience */}
-        <div id="experience">
+        <div id="experience" className="scroll-mt-24">
           <div className="mb-6">
             <h2 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">
               <span className="text-text">Work </span>
@@ -76,7 +76,7 @@ export function Journey() {
         </div>
 
         {/* Hackathons */}
-        <div id="hackathons">
+        <div id="hackathons" className="scroll-mt-24">
           <div className="mb-6">
             <h2 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight">
               <span className="text-text">Hackathon </span>

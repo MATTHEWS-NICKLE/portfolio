@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Maximize2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -199,10 +200,24 @@ function ExplorationVisual({ type }: { type: ExplorationCard['visualType'] }) {
 export function Explorations() {
   const [activeCard, setActiveCard] = useState<ExplorationCard | null>(null);
 
+  useEffect(() => {
+    if (!activeCard) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveCard(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeCard]);
+
   return (
     <section
       id="explorations"
-      className="relative py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60 overflow-hidden"
+      className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60 overflow-hidden"
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 sm:mb-10 max-w-2xl">
@@ -251,44 +266,48 @@ export function Explorations() {
       </div>
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {activeCard && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveCard(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              onClick={(e) => e.stopPropagation()}
-              className="gradient-border w-full max-w-xl rounded-3xl bg-surface p-6"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-medium tracking-[0.18em] text-accent uppercase">
-                  {activeCard.tag}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveCard(null)}
-                  aria-label="Close lightbox"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-stroke bg-bg text-muted hover:text-text"
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeCard && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setActiveCard(null)}
+                className="fixed inset-0 z-[100] flex h-[100dvh] w-screen items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="gradient-border w-full max-w-xl rounded-3xl bg-surface p-6"
                 >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <ExplorationVisual type={activeCard.visualType} />
-              <h3 className="mt-5 text-xl font-semibold text-text">{activeCard.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{activeCard.description}</p>
-            </motion.div>
-          </motion.div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-medium tracking-[0.18em] text-accent uppercase">
+                      {activeCard.tag}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveCard(null)}
+                      aria-label="Close lightbox"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-stroke bg-bg text-muted hover:text-text"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <ExplorationVisual type={activeCard.visualType} />
+                  <h3 className="mt-5 text-xl font-semibold text-text">{activeCard.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{activeCard.description}</p>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </section>
   );
 }

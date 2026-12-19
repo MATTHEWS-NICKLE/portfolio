@@ -70,7 +70,7 @@ export function GitHubProfile() {
   return (
     <section
       id="github"
-      className="relative py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
+      className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between mb-8">

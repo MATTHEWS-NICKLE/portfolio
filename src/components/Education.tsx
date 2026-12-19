@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Award, ExternalLink, GraduationCap, Maximize2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { PROFILE, type CertificationItem } from '../data/profile';
@@ -9,17 +10,22 @@ export function Education() {
 
   useEffect(() => {
     if (!selectedCert) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedCert(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [selectedCert]);
 
   return (
     <section
       id="education"
-      className="relative py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
+      className="relative scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 border-t border-stroke/60"
     >
       <div className="mx-auto max-w-6xl space-y-8">
         <div>
@@ -153,67 +159,73 @@ export function Education() {
       </div>
 
       {/* Certificate Image Lightbox Modal */}
-      <AnimatePresence>
-        {selectedCert && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedCert.title}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedCert(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              onClick={(e) => e.stopPropagation()}
-              className="gradient-border w-full max-w-3xl rounded-3xl bg-surface p-5 sm:p-6"
-            >
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div>
-                  <span className="text-[11px] font-medium tracking-[0.16em] text-accent uppercase">
-                    {selectedCert.issuer} · {selectedCert.year}
-                  </span>
-                  <h3 className="mt-1 text-lg sm:text-xl font-semibold text-text">
-                    {selectedCert.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCert(null)}
-                  aria-label="Close certificate preview"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stroke bg-bg text-muted hover:text-text"
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedCert && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedCert.title}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setSelectedCert(null)}
+                className="fixed inset-0 z-[100] flex h-[100dvh] w-screen items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="gradient-border flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-surface p-5 sm:p-6"
                 >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+                  <div className="flex items-start justify-between gap-4 mb-4 shrink-0">
+                    <div>
+                      <span className="text-[11px] font-medium tracking-[0.16em] text-accent uppercase">
+                        {selectedCert.issuer} · {selectedCert.year}
+                      </span>
+                      <h3 className="mt-1 text-lg sm:text-xl font-semibold text-text">
+                        {selectedCert.title}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCert(null)}
+                      aria-label="Close certificate preview"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stroke bg-bg text-muted hover:text-text"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
 
-              <div className="overflow-hidden rounded-2xl border border-stroke bg-white">
-                <img
-                  src={selectedCert.imageUrl}
-                  alt={selectedCert.title}
-                  className="max-h-[70vh] w-full object-contain"
-                />
-              </div>
+                  <div className="flex-1 min-h-0 overflow-hidden rounded-2xl border border-stroke bg-white flex items-center justify-center">
+                    <img
+                      src={selectedCert.imageUrl}
+                      alt={selectedCert.title}
+                      className="max-h-[65dvh] w-full object-contain"
+                    />
+                  </div>
 
-              <div className="mt-4 flex justify-end">
-                <a
-                  href={selectedCert.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-accent-gradient px-5 py-2 text-xs font-semibold text-[#0A0A0A]"
-                >
-                  {selectedCert.fileUrl.endsWith('.pdf') ? 'Open Original PDF' : 'Open Original Image'}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </motion.div>
-          </motion.div>
+                  <div className="mt-4 flex justify-end shrink-0">
+                    <a
+                      href={selectedCert.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full bg-accent-gradient px-5 py-2 text-xs font-semibold text-[#0A0A0A]"
+                    >
+                      {selectedCert.fileUrl.endsWith('.pdf')
+                        ? 'Open Original PDF'
+                        : 'Open Original Image'}
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </section>
   );
 }
