@@ -13,6 +13,8 @@ const NAV_ITEMS = [
   { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
   { id: 'journey', label: 'Journey' },
+  { id: 'education', label: 'Education' },
+  { id: 'github', label: 'GitHub' },
 ] as const;
 
 export function Navbar({ onOpenPalette }: NavbarProps) {
@@ -36,14 +38,26 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
       { rootMargin: '-40% 0px -45% 0px', threshold: 0.05 },
     );
 
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
+    const observed = new Set<string>();
+    const observeSections = () => {
+      for (const id of sectionIds) {
+        if (observed.has(id)) continue;
+        const el = document.getElementById(id);
+        if (el) {
+          observer.observe(el);
+          observed.add(id);
+        }
+      }
+    };
+
+    observeSections();
+    const mutationObserver = new MutationObserver(observeSections);
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     return () => {
       window.removeEventListener('scroll', onScroll);
       observer.disconnect();
+      mutationObserver.disconnect();
     };
   }, []);
 
@@ -59,7 +73,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
     <header className="fixed top-4 left-0 right-0 z-40 flex justify-center px-4">
       <nav
         aria-label="Primary navigation"
-        className={`w-full max-w-4xl rounded-full transition-all duration-300 ${
+        className={`w-full max-w-5xl rounded-full transition-all duration-300 ${
           scrolled
             ? 'glass-panel shadow-[0_12px_40px_rgba(0,0,0,0.55)]'
             : 'bg-surface/65 backdrop-blur-md border border-stroke/80'
@@ -95,7 +109,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
                       e.preventDefault();
                       handleNavClick(item.id);
                     }}
-                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition-colors ${
+                    className={`relative rounded-full px-2.5 lg:px-3 py-1.5 text-xs font-medium tracking-wide transition-colors ${
                       isActive ? 'text-text' : 'text-muted hover:text-text'
                     }`}
                   >
