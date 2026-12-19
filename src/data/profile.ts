@@ -1,0 +1,170 @@
+export interface CertificationItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  highlight: string;
+  fileUrl: string;
+  imageUrl: string;
+  category: string;
+}
+
+export const PROFILE = {
+  fullName: 'MATTHEWS NICKLE A',
+  initials: 'MN',
+  title: 'AI/ML Engineer & Software Developer',
+  eyebrow: 'COMPUTER SCIENCE & ENGINEERING | AI & ML',
+  tagline: 'Turning intelligent ideas into practical digital solutions.',
+  heroDescription:
+    'Building intelligent applications and practical digital solutions through Artificial Intelligence, Machine Learning and Software Engineering.',
+  altHeroDescription:
+    'Exploring the intersection of Artificial Intelligence, Machine Learning and Software Engineering to build technology that makes a difference.',
+  roles: [
+    'AI/ML Engineer',
+    'Software Developer',
+    'Full Stack Developer',
+    'AI Application Developer',
+  ],
+  aboutParagraphs: [
+    "Hello! I'm Matthews Nickle A, a Computer Science and Engineering student specializing in Artificial Intelligence and Machine Learning. I'm passionate about building intelligent applications and practical software solutions that solve real-world problems.",
+    'My interests lie at the intersection of AI/ML and software engineering, where I enjoy exploring machine learning concepts, developing backend systems, working with databases, and creating interactive web applications.',
+    'I believe in learning by building. Through my projects, I aim to turn technical knowledge into useful applications while continuously improving my problem-solving and engineering skills.',
+  ],
+  compactPanel: [
+    { label: 'NAME', value: 'MATTHEWS NICKLE A' },
+    { label: 'DEGREE', value: 'CSE — AI & ML' },
+    { label: 'COLLEGE', value: 'VEL TECH HIGH TECH' },
+    { label: 'GRADUATION', value: '2028' },
+    { label: 'CGPA', value: '8.7' },
+  ],
+  education: {
+    degree: 'B.E. Computer Science and Engineering — Artificial Intelligence and Machine Learning',
+    college: 'Vel Tech High Tech Dr Rangarajan Dr Sakunthala Engineering College',
+    graduationYear: '2028',
+    duration: '2024 – 2028',
+    cgpa: '8.7',
+    coursework: [
+      'Data Structures and Algorithms',
+      'Database Management Systems',
+      'Operating Systems',
+      'Computer Networks',
+      'Machine Learning',
+      'Deep Learning',
+      'Software Engineering',
+    ],
+  },
+  links: {
+    github: 'https://github.com/MATTHEWS-NICKLE',
+    githubUsername: 'MATTHEWS-NICKLE',
+    linkedin: 'https://www.linkedin.com/in/matthews-nickle-a-b08681356',
+    email: 'matthewsnickle07@gmail.com',
+    phoneDisplay: '+91 9884085624',
+    phoneHref: 'tel:+919884085624',
+    resumePdf: '/resume/Matthews_Nickle_Resume.pdf',
+    profileImage: '/images/matthews-cutout.webp',
+    heroVideo:
+      'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261218_054309_b09a4384-16cb-4fdf-86fe-cf74feff578e.mp4',
+  },
+  certifications: [
+    {
+      id: '8queens-internship',
+      title: 'Internship in Artificial Intelligence & Machine Learning',
+      issuer: '8Queens Software Technologies Pvt. Ltd.',
+      year: 'Jul 2026',
+      highlight: 'Internship',
+      fileUrl: '/certifications/INTERNSHIP_CERTIFICATE.jpeg',
+      imageUrl: '/certifications/INTERNSHIP_CERTIFICATE.webp',
+      category: 'Internship',
+    },
+    {
+      id: 'nptel-java',
+      title: 'Programming in Java',
+      issuer: 'NPTEL · IIT Kharagpur',
+      year: 'Jan–Apr 2026',
+      highlight: 'Elite · 98%',
+      fileUrl: '/certifications/NPTEL_JAVA.pdf',
+      imageUrl: '/certifications/NPTEL_JAVA.webp',
+      category: 'Programming',
+    },
+    {
+      id: 'infosys-ai',
+      title: 'AI: Artificial Intelligence with Python',
+      issuer: 'Infosys Springboard',
+      year: 'Jan 2026',
+      highlight: 'Verified',
+      fileUrl: '/certifications/AI.pdf',
+      imageUrl: '/certifications/AI.webp',
+      category: 'Artificial Intelligence',
+    },
+    {
+      id: 'infosys-ml',
+      title: 'Machine Learning with SciKit-Learn in Python',
+      issuer: 'Infosys Springboard',
+      year: 'Jan 2026',
+      highlight: 'Verified',
+      fileUrl: '/certifications/ML.pdf',
+      imageUrl: '/certifications/ML.webp',
+      category: 'Machine Learning',
+    },
+    {
+      id: 'infosys-java',
+      title: 'Core Java Programming Revisited',
+      issuer: 'Infosys Springboard',
+      year: 'Jan 2026',
+      highlight: 'Verified',
+      fileUrl: '/certifications/JAVA.pdf',
+      imageUrl: '/certifications/JAVA.webp',
+      category: 'Programming',
+    },
+    {
+      id: 'nptel-pds',
+      title: 'Data Science Using Python',
+      issuer: 'SWAYAM · AMU Aligarh',
+      year: 'Jul–Oct 2025',
+      highlight: '82% Score',
+      fileUrl: '/certifications/NPTEL_PDS.pdf',
+      imageUrl: '/certifications/NPTEL_PDS.webp',
+      category: 'Data Science & Python',
+    },
+    {
+      id: 'da-excel',
+      title: 'Introduction to Data Analysis using Microsoft Excel',
+      issuer: 'Coursera Project Network',
+      year: 'May 2025',
+      highlight: 'Verified',
+      fileUrl: '/certifications/DA_USING_EXCEL.pdf',
+      imageUrl: '/certifications/DA_USING_EXCEL.webp',
+      category: 'Data Analytics',
+    },
+    {
+      id: 'mathworks-ml',
+      title: 'Machine Learning Onramp',
+      issuer: 'MathWorks Training Services',
+      year: 'Apr 2025',
+      highlight: '100% Completed',
+      fileUrl: '/certifications/ML_ONRAMP.pdf',
+      imageUrl: '/certifications/ML_ONRAMP.webp',
+      category: 'Machine Learning',
+    },
+    {
+      id: 'mathworks-matlab',
+      title: 'MATLAB Onramp',
+      issuer: 'MathWorks Training Services',
+      year: 'Mar 2025',
+      highlight: '100% Completed',
+      fileUrl: '/certifications/MATLAB_ONRAMP.pdf',
+      imageUrl: '/certifications/MATLAB_ONRAMP.webp',
+      category: 'Scientific Computing',
+    },
+    {
+      id: 'fsd-masterclass',
+      title: '30 Days MasterClass in Full Stack Development',
+      issuer: 'NoviTech R&D Pvt. Ltd.',
+      year: 'Jan–Mar 2025',
+      highlight: 'Completed',
+      fileUrl: '/certifications/FSD_MASTERCLASS.pdf',
+      imageUrl: '/certifications/FSD_MASTERCLASS.webp',
+      category: 'Full Stack Engineering',
+    },
+  ] as CertificationItem[],
+} as const;

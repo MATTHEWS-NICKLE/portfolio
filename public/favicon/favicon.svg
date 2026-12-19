@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="mn-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#89AACC" />
+      <stop offset="100%" stop-color="#4E85BF" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="#0A0A0A" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="16" stroke="url(#mn-grad)" stroke-width="2.5" />
+  <text x="32" y="40" text-anchor="middle" fill="#F5F5F5" font-family="Inter, system-ui, sans-serif" font-weight="600" font-size="22" letter-spacing="1">MN</text>
+</svg>
