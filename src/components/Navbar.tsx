@@ -39,7 +39,7 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
         return;
       }
 
-      const offset = 150;
+      const offset = Math.min(280, Math.round(window.innerHeight * 0.35));
       let current: string = sectionIds[0];
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -60,21 +60,25 @@ export function Navbar({ onOpenPalette }: NavbarProps) {
     updateActive();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(document.body);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      ro.disconnect();
     };
   }, []);
 
   const handleNavClick = (id: string) => {
     setMobileOpen(false);
     setActiveSection(id);
-    lockUntilRef.current = Date.now() + 700;
+    lockUntilRef.current = Date.now() + 850;
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetTop = id === 'home' ? 0 : el.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
     }
   };
 

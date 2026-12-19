@@ -47,10 +47,13 @@ export function SectionRail() {
     updateActive();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(document.body);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      ro.disconnect();
     };
   }, []);
 

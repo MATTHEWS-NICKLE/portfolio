@@ -68,30 +68,14 @@ export function Index() {
         <TechMarquee />
 
         <Suspense fallback={<div className="h-32" />}>
-          <div className="section-auto">
-            <About />
-          </div>
-          <div className="section-auto">
-            <Skills />
-          </div>
-          <div className="section-auto">
-            <Projects />
-          </div>
-          <div className="section-auto">
-            <Journey />
-          </div>
-          <div className="section-auto">
-            <Explorations />
-          </div>
-          <div className="section-auto">
-            <Education />
-          </div>
-          <div className="section-auto">
-            <GitHubProfile />
-          </div>
-          <div className="section-auto">
-            <Contact />
-          </div>
+          <About />
+          <Skills />
+          <Projects />
+          <Journey />
+          <Explorations />
+          <Education />
+          <GitHubProfile />
+          <Contact />
         </Suspense>
       </main>
 
