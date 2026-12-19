@@ -18,12 +18,13 @@
     color: hsl(var(--text));
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     background-color: hsl(var(--bg));
     color: hsl(var(--text));
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {

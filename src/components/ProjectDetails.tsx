@@ -15,9 +15,7 @@ export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
   useEffect(() => {
     if (!project) return;
     const prevOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
 
     if (scrollBodyRef.current) {
       scrollBodyRef.current.scrollTop = 0;
@@ -29,7 +27,6 @@ export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [project, onClose]);
@@ -47,16 +44,16 @@ export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex h-[100dvh] w-screen items-center justify-center bg-black/80 p-4 sm:p-6 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 14 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.18 }}
             onClick={(e) => e.stopPropagation()}
-            className="gradient-border flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-surface shadow-2xl"
+            className="gradient-border flex max-h-[85dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-surface shadow-2xl"
           >
             {/* Fixed Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-stroke/80 bg-surface px-5 py-4 sm:px-8 sm:py-5 shrink-0">
