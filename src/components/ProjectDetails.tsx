@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, ExternalLink, Github, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ProjectItem } from '../data/projects';
@@ -9,20 +10,33 @@ interface ProjectDetailsProps {
 }
 
 export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (!project) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [project, onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
@@ -32,51 +46,58 @@ export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 sm:p-6 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 16 }}
-            transition={{ duration: 0.22 }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="gradient-border relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-surface p-6 sm:p-8 shadow-2xl"
+            className="gradient-border flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-surface shadow-2xl"
           >
-            {/* Close button */}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close project details"
-              className="sticky top-0 float-right inline-flex h-9 w-9 items-center justify-center rounded-full border border-stroke bg-bg text-muted hover:border-accent/50 hover:text-text transition-colors"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            {/* Header */}
-            <div className="pr-10">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-mono font-semibold text-accent">
-                  PROJECT {project.number}
-                </span>
-                <span className="text-stroke">•</span>
-                <span className="text-muted uppercase tracking-wider">{project.category}</span>
-                <span className="text-stroke">•</span>
-                <span className="rounded-full border border-stroke bg-bg px-2.5 py-0.5 text-[11px] text-accent">
-                  {project.status}
-                </span>
+            {/* Fixed Modal Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-stroke/80 bg-surface px-5 py-4 sm:px-8 sm:py-5 shrink-0">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-mono font-semibold text-accent">
+                    PROJECT {project.number}
+                  </span>
+                  <span className="text-stroke">•</span>
+                  <span className="text-muted uppercase tracking-wider">{project.category}</span>
+                  <span className="text-stroke">•</span>
+                  <span className="rounded-full border border-stroke bg-bg px-2.5 py-0.5 text-[11px] text-accent">
+                    {project.status}
+                  </span>
+                </div>
+                <h3
+                  id="project-modal-title"
+                  className="mt-2 text-xl sm:text-3xl font-semibold text-text leading-tight"
+                >
+                  {project.title}
+                </h3>
+                <p className="mt-0.5 font-serif italic text-base sm:text-lg text-accent">
+                  {project.subtitle}
+                </p>
               </div>
-              <h3
-                id="project-modal-title"
-                className="mt-3 text-2xl sm:text-4xl font-semibold text-text"
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close project details"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stroke bg-bg text-muted hover:border-accent/50 hover:text-text transition-colors"
               >
-                {project.title}
-              </h3>
-              <p className="mt-1 font-serif italic text-lg text-accent">{project.subtitle}</p>
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {/* Body */}
-            <div className="mt-6 space-y-6 text-sm leading-relaxed text-muted">
+            {/* Dedicated Scrollable Body */}
+            <div
+              ref={scrollBodyRef}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-6 space-y-6 text-sm leading-relaxed text-muted"
+            >
               <div>
                 <h4 className="text-xs font-semibold tracking-[0.18em] text-text uppercase">
                   Overview
@@ -164,32 +185,43 @@ export function ProjectDetails({ project, onClose }: ProjectDetailsProps) {
               </div>
             </div>
 
-            {/* Footer Actions */}
-            <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-stroke pt-5">
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-accent-gradient px-5 py-2.5 text-xs font-semibold text-[#0A0A0A] transition-transform hover:scale-[1.03]"
-              >
-                <Github className="h-4 w-4" />
-                View Repository on GitHub
-              </a>
-              {project.liveDemoUrl && (
+            {/* Fixed Footer Actions */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stroke/80 bg-surface px-5 py-4 sm:px-8 shrink-0">
+              <div className="flex flex-wrap items-center gap-3">
                 <a
-                  href={project.liveDemoUrl}
+                  href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-stroke bg-bg px-5 py-2.5 text-xs font-medium text-text hover:border-accent/50"
+                  className="inline-flex items-center gap-2 rounded-full bg-accent-gradient px-5 py-2.5 text-xs font-semibold text-[#0A0A0A] transition-transform hover:scale-[1.03]"
                 >
-                  <ExternalLink className="h-4 w-4 text-accent" />
-                  Live Demonstration
+                  <Github className="h-4 w-4" />
+                  View Repository on GitHub
                 </a>
-              )}
+                {project.liveDemoUrl && (
+                  <a
+                    href={project.liveDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-stroke bg-bg px-5 py-2.5 text-xs font-medium text-text hover:border-accent/50"
+                  >
+                    <ExternalLink className="h-4 w-4 text-accent" />
+                    Live Demonstration
+                  </a>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-full border border-stroke bg-bg px-4 py-2 text-xs font-medium text-muted hover:border-accent/50 hover:text-text transition-colors"
+              >
+                Close
+              </button>
             </div>
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
