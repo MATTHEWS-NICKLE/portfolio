@@ -85,6 +85,8 @@ for p in root.findall('.//w:p', ns):
         it = rPr is not None and rPr.find('w:i', ns) is not None
         sz_el = rPr.find('w:sz', ns) if rPr is not None else None
         sz_pt = int(sz_el.attrib.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val', '20')) / 2 if sz_el is not None else None
+        if sz_pt and sz_pt >= 16:
+            b = True
         style = f'font-size:{sz_pt}pt;' if sz_pt and sz_pt != 10 else ''
         frag = html.escape(txt)
         if b:
@@ -101,6 +103,8 @@ for p in root.findall('.//w:p', ns):
 
     # Clean Word list/section artifact digits if present at start
     cleaned_plain = re.sub(r'^\\d{8,}', '', full_plain).strip()
+    if not cleaned_plain:
+        continue
     content = ''.join(runs_html)
     content = re.sub(r'^(?:<strong>)?\\d{8,}(?:</strong>)?\\s*', '', content).strip()
 
@@ -108,13 +112,19 @@ for p in root.findall('.//w:p', ns):
     jc_el = pPr.find('w:jc', ns) if pPr is not None else None
     jc = jc_el.attrib.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val', '') if jc_el is not None else ''
     has_num = pPr is not None and pPr.find('w:numPr', ns) is not None
-    has_bdr = pPr is not None and pPr.find('w:pPr', ns) is None and pPr.find('w:pBdr', ns) is not None
+    has_bdr = pPr is not None and pPr.find('w:pBdr', ns) is not None
+    is_cert_line = cleaned_plain.startswith('Completed ')
 
-    if has_num:
+    if has_num and not is_cert_line:
         if not in_list:
             body_html.append('<ul>')
             in_list = True
         body_html.append(f'<li>{content}</li>')
+        continue
+
+    if in_list and cleaned_plain[0].islower():
+        # Continuation of previous bullet point
+        body_html[-1] = body_html[-1][:-5] + ' ' + content + '</li>'
         continue
 
     close_list()
@@ -123,10 +133,13 @@ for p in root.findall('.//w:p', ns):
     elif has_bdr or (cleaned_plain.isupper() and len(cleaned_plain) < 40 and '|' not in cleaned_plain and cleaned_plain != 'MATTHEWS NICKLE A'):
         body_html.append(f'<h2>{content}</h2>')
     else:
-        # Preserve tab or 3+ spaces split as flex row when dates or GitHub URL appear on right
-        parts = re.split(r'(?:\t|\s{3,})', cleaned_plain, maxsplit=1)
-        if len(parts) == 2:
-            body_html.append(f'<div class="row"><span>{html.escape(parts[0])}</span><span>{html.escape(parts[1])}</span></div>')
+        # Preserve tab or 2+ spaces split as flex row (bold left title/company, right dates/GitHub)
+        parts = re.split(r'(?:\\t|\\s{2,})', cleaned_plain, maxsplit=1)
+        if len(parts) == 2 and parts[1].strip():
+            left_html = html.escape(parts[0].strip())
+            if not is_cert_line:
+                left_html = f'<strong>{left_html}</strong>'
+            body_html.append(f'<div class="row"><span>{left_html}</span><span>{html.escape(parts[1].strip())}</span></div>')
         else:
             body_html.append(f'<p>{content}</p>')
 
