@@ -124,7 +124,7 @@ for p in root.findall('.//w:p', ns):
         body_html.append(f'<h2>{content}</h2>')
     else:
         # Preserve tab or 3+ spaces split as flex row when dates or GitHub URL appear on right
-        parts = re.split(r'(?:\\t|\\s{3,})', cleaned_plain, maxsplit=1)
+        parts = re.split(r'(?:\t|\s{3,})', cleaned_plain, maxsplit=1)
         if len(parts) == 2:
             body_html.append(f'<div class="row"><span>{html.escape(parts[0])}</span><span>{html.escape(parts[1])}</span></div>')
         else:
