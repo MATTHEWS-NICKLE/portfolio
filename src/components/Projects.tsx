@@ -23,11 +23,10 @@ export function Projects() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {PROJECTS.map((project, index) => (
+          {PROJECTS.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}
-              featured={index === 0}
               onSelect={setSelectedProject}
             />
           ))}

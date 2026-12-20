@@ -41,7 +41,7 @@ const ITEMS: PaletteItem[] = [
   { id: 'nav-home', label: 'Home', hint: 'Landing & Overview', group: 'Navigate', icon: Compass, href: '#home' },
   { id: 'nav-about', label: 'Beyond the Code', hint: 'Introduction & Snapshot', group: 'Navigate', icon: User, href: '#about' },
   { id: 'nav-skills', label: 'Technical Skills', hint: 'Python, Java, AI/ML, FastAPI, React', group: 'Navigate', icon: Code2, href: '#skills' },
-  { id: 'nav-projects', label: 'Featured Projects', hint: 'AI Career Copilot, DocPriv, H.I.R.E.', group: 'Navigate', icon: FileCode2, href: '#projects' },
+  { id: 'nav-projects', label: 'Featured Projects', hint: 'PulseOps, DocPriv, H.I.R.E., AI Career Copilot', group: 'Navigate', icon: FileCode2, href: '#projects' },
   { id: 'nav-exp', label: 'Work Experience', hint: '8 Queens · AI & ML Intern (July 2026)', group: 'Navigate', icon: Briefcase, href: '#experience' },
   { id: 'nav-hack', label: 'Hackathons', hint: 'Smart India & MSME Hackathons', group: 'Navigate', icon: Trophy, href: '#hackathons' },
   { id: 'nav-edu', label: 'Education & Credentials', hint: 'CGPA 8.7 · NPTEL & Coursera Certificates', group: 'Navigate', icon: GraduationCap, href: '#education' },

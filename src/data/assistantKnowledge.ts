@@ -42,7 +42,7 @@ const TOPICS: KnowledgeTopic[] = [
     buildReply: () => ({
       text: `Hi! I'm Matthews's portfolio assistant. I can answer questions about his education, AI/ML internship, hackathons, projects, technical skills, certifications, and contact details.`,
       bullets: [
-        'Ask about AI Career Copilot, DocPriv, or H.I.R.E.',
+        'Ask about PulseOps, DocPriv, H.I.R.E., or AI Career Copilot',
         'Ask about his 8 Queens AI & ML internship or hackathons',
         'Ask for his CGPA, certifications, resume, email, or phone number',
       ],
@@ -75,8 +75,8 @@ const TOPICS: KnowledgeTopic[] = [
     }),
   },
   {
-    id: 'ai-career-copilot',
-    keywords: ['copilot', 'career copilot', 'resume matching', 'tfidf', 'tf-idf'],
+    id: 'pulseops',
+    keywords: ['pulseops', 'pulse ops', 'observability', 'incident', 'anomaly', 'isolation forest', 'microservice', 'prometheus', 'grafana'],
     weight: 4,
     buildReply: () => {
       const p = PROJECTS[0];
@@ -132,11 +132,30 @@ const TOPICS: KnowledgeTopic[] = [
     },
   },
   {
+    id: 'ai-career-copilot',
+    keywords: ['copilot', 'career copilot', 'resume matching', 'tfidf', 'tf-idf'],
+    weight: 4,
+    buildReply: () => {
+      const p = PROJECTS[3];
+      return {
+        text: `${p.title} (${p.status}): ${p.shortDescription}`,
+        bullets: [
+          `Stack: ${p.techStack.join(', ')}`,
+          ...p.features.slice(0, 3),
+        ],
+        links: [
+          { label: 'GitHub Repo', href: p.githubUrl, external: true },
+          { label: 'View Projects', href: '#projects' },
+        ],
+      };
+    },
+  },
+  {
     id: 'projects',
     keywords: ['project', 'projects', 'built', 'build', 'work', 'portfolio', 'github', 'repo'],
     weight: 2,
     buildReply: () => ({
-      text: `Matthews has built three featured engineering projects:`,
+      text: `Matthews has built four featured engineering projects:`,
       bullets: PROJECTS.map((p) => `${p.title} (${p.accentLabel}) — ${p.subtitle}`),
       links: [
         { label: 'Explore Projects', href: '#projects' },

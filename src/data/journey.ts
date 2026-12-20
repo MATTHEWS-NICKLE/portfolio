@@ -137,7 +137,7 @@ export const JOURNEY_MILESTONES: JourneyMilestone[] = [
     id: 'projects-build',
     period: '2025 – 2026',
     title: 'Applied AI & Full-Stack Engineering Projects',
-    subtitle: 'AI Career Copilot · DocPriv · H.I.R.E.',
+    subtitle: 'PulseOps · DocPriv · H.I.R.E. · AI Career Copilot',
     type: 'project',
     description:
       'Built practical systems combining Python, FastAPI, PostgreSQL, Scikit-learn, OpenCV, Tesseract OCR, and React/TypeScript—turning coursework into working applications.',
