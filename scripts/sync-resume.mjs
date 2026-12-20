@@ -1,0 +1,172 @@
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const ROOT = process.cwd();
+const ASSETS_RESUME_DIR = resolve(ROOT, 'Assets', 'Resume');
+const OUT_DIR = resolve(ROOT, 'public', 'resume');
+const OUT_PDF = join(OUT_DIR, 'Matthews_Nickle_Resume.pdf');
+
+function getNewestByExt(dir, ext) {
+  if (!existsSync(dir)) return null;
+  const files = readdirSync(dir)
+    .filter((f) => f.toLowerCase().endsWith(ext) && !f.startsWith('~$'))
+    .map((f) => {
+      const fullPath = join(dir, f);
+      return { name: f, path: fullPath, mtimeMs: statSync(fullPath).mtimeMs };
+    })
+    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  return files[0] ?? null;
+}
+
+function findEdgeExecutable() {
+  const candidates = [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  ];
+  return candidates.find((p) => existsSync(p)) ?? null;
+}
+
+function convertDocxViaPythonAndEdge(docxPath, outPdfPath) {
+  const edgeExe = findEdgeExecutable();
+  if (!edgeExe) {
+    console.warn('[sync-resume] Microsoft Edge not found; keeping existing PDF.');
+    return;
+  }
+
+  const tmpHtml = join(tmpdir(), 'matthews_resume_sync.html');
+  const tmpProfile = join(tmpdir(), 'matthews_edge_pdf_profile');
+  mkdirSync(tmpProfile, { recursive: true });
+
+  const pyScript = `
+import zipfile, xml.etree.ElementTree as ET, html, re, sys
+
+docx_path, out_html = sys.argv[1], sys.argv[2]
+z = zipfile.ZipFile(docx_path)
+doc_xml = z.read('word/document.xml')
+root = ET.fromstring(doc_xml)
+ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+
+fonts = re.findall(r'w:(?:ascii|hAnsi)="([^"]+)"', doc_xml.decode('utf-8', 'ignore'))
+primary_font = fonts[0] if fonts else 'Cambria'
+
+body_html = []
+in_list = False
+
+def close_list():
+    global in_list
+    if in_list:
+        body_html.append('</ul>')
+        in_list = False
+
+for p in root.findall('.//w:p', ns):
+    runs_html = []
+    plain_parts = []
+    for r in p.findall('.//w:r', ns):
+        txt = ''.join(t.text or '' for t in r.findall('.//w:t', ns))
+        if not txt:
+            continue
+        plain_parts.append(txt)
+        rPr = r.find('w:rPr', ns)
+        b = rPr is not None and rPr.find('w:b', ns) is not None
+        it = rPr is not None and rPr.find('w:i', ns) is not None
+        sz_el = rPr.find('w:sz', ns) if rPr is not None else None
+        sz_pt = int(sz_el.attrib.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val', '20')) / 2 if sz_el is not None else None
+        style = f'font-size:{sz_pt}pt;' if sz_pt and sz_pt != 10 else ''
+        frag = html.escape(txt)
+        if b:
+            frag = f'<strong>{frag}</strong>'
+        if it:
+            frag = f'<em>{frag}</em>'
+        if style:
+            frag = f'<span style="{style}">{frag}</span>'
+        runs_html.append(frag)
+
+    full_plain = ''.join(plain_parts).strip()
+    if not full_plain:
+        continue
+
+    # Clean Word list/section artifact digits if present at start
+    cleaned_plain = re.sub(r'^\\d{8,}', '', full_plain).strip()
+    content = ''.join(runs_html)
+    content = re.sub(r'^(?:<strong>)?\\d{8,}(?:</strong>)?\\s*', '', content).strip()
+
+    pPr = p.find('w:pPr', ns)
+    jc_el = pPr.find('w:jc', ns) if pPr is not None else None
+    jc = jc_el.attrib.get('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val', '') if jc_el is not None else ''
+    has_num = pPr is not None and pPr.find('w:numPr', ns) is not None
+    has_bdr = pPr is not None and pPr.find('w:pPr', ns) is None and pPr.find('w:pBdr', ns) is not None
+
+    if has_num:
+        if not in_list:
+            body_html.append('<ul>')
+            in_list = True
+        body_html.append(f'<li>{content}</li>')
+        continue
+
+    close_list()
+    if jc == 'center':
+        body_html.append(f'<p class="center">{content}</p>')
+    elif has_bdr or (cleaned_plain.isupper() and len(cleaned_plain) < 40 and '|' not in cleaned_plain and cleaned_plain != 'MATTHEWS NICKLE A'):
+        body_html.append(f'<h2>{content}</h2>')
+    else:
+        # Preserve tab/multi-space split as flex row when dates or GitHub URL appear on right
+        parts = re.split(r'\\s{4,}', cleaned_plain, maxsplit=1)
+        if len(parts) == 2:
+            body_html.append(f'<div class="row"><span>{html.escape(parts[0])}</span><span>{html.escape(parts[1])}</span></div>')
+        else:
+            body_html.append(f'<p>{content}</p>')
+
+close_list()
+
+doc_html = f"""<!doctype html>
+<html lang="en"><head><meta charset="UTF-8" />
+<style>
+  @page {{ size: A4; margin: 14mm 16mm; }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{ font-family: '{primary_font}', Georgia, 'Times New Roman', serif; font-size: 10pt; line-height: 1.38; color: #000; background: #fff; }}
+  p {{ margin-bottom: 3px; }}
+  p.center {{ text-align: center; margin-bottom: 4px; }}
+  h2 {{ font-size: 12pt; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 2px; margin: 10px 0 6px; }}
+  .row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 3px; }}
+  ul {{ margin: 2px 0 6px 18px; }}
+  li {{ margin-bottom: 2.5px; }}
+</style></head>
+<body>{''.join(body_html)}</body></html>"""
+
+with open(out_html, 'w', encoding='utf-8') as f:
+    f.write(doc_html)
+`;
+
+  const tmpPy = join(tmpdir(), 'matthews_docx_to_html.py');
+  writeFileSync(tmpPy, pyScript, 'utf-8');
+  execFileSync('python', [tmpPy, docxPath, tmpHtml], { stdio: 'inherit' });
+
+  if (existsSync(outPdfPath)) unlinkSync(outPdfPath);
+  const fileUrl = `file:///${tmpHtml.replace(/\\/g, '/')}`;
+  execFileSync(edgeExe, [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-sandbox',
+    `--user-data-dir=${tmpProfile}`,
+    '--no-pdf-header-footer',
+    `--print-to-pdf=${outPdfPath}`,
+    fileUrl,
+  ]);
+  console.log(`[sync-resume] Updated ${outPdfPath} from ${docxPath}`);
+}
+
+mkdirSync(OUT_DIR, { recursive: true });
+const newestPdf = getNewestByExt(ASSETS_RESUME_DIR, '.pdf');
+const newestDocx = getNewestByExt(ASSETS_RESUME_DIR, '.docx');
+const existingOutMtime = existsSync(OUT_PDF) ? statSync(OUT_PDF).mtimeMs : 0;
+
+if (newestPdf && (!newestDocx || newestPdf.mtimeMs >= newestDocx.mtimeMs)) {
+  if (newestPdf.mtimeMs > existingOutMtime) {
+    copyFileSync(newestPdf.path, OUT_PDF);
+    console.log(`[sync-resume] Copied exact PDF ${newestPdf.name} -> public/resume/Matthews_Nickle_Resume.pdf`);
+  }
+} else if (newestDocx && newestDocx.mtimeMs > existingOutMtime) {
+  convertDocxViaPythonAndEdge(newestDocx.path, OUT_PDF);
+}
