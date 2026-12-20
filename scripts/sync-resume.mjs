@@ -51,6 +51,18 @@ ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
 fonts = re.findall(r'w:(?:ascii|hAnsi)="([^"]+)"', doc_xml.decode('utf-8', 'ignore'))
 primary_font = fonts[0] if fonts else 'Cambria'
 
+sectPr = root.find('.//w:sectPr', ns)
+pgSz = sectPr.find('w:pgSz', ns) if sectPr is not None else None
+pgMar = sectPr.find('w:pgMar', ns) if sectPr is not None else None
+w_attr = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+
+page_w = int(pgSz.attrib.get(f'{w_attr}w', '12240')) / 1440.0 if pgSz is not None else 8.5
+page_h = int(pgSz.attrib.get(f'{w_attr}h', '15840')) / 1440.0 if pgSz is not None else 11.0
+mar_t = int(pgMar.attrib.get(f'{w_attr}top', '960')) / 1440.0 if pgMar is not None else 0.667
+mar_r = int(pgMar.attrib.get(f'{w_attr}right', '360')) / 1440.0 if pgMar is not None else 0.25
+mar_b = int(pgMar.attrib.get(f'{w_attr}bottom', '280')) / 1440.0 if pgMar is not None else 0.194
+mar_l = int(pgMar.attrib.get(f'{w_attr}left', '360')) / 1440.0 if pgMar is not None else 0.25
+
 body_html = []
 in_list = False
 
@@ -111,8 +123,8 @@ for p in root.findall('.//w:p', ns):
     elif has_bdr or (cleaned_plain.isupper() and len(cleaned_plain) < 40 and '|' not in cleaned_plain and cleaned_plain != 'MATTHEWS NICKLE A'):
         body_html.append(f'<h2>{content}</h2>')
     else:
-        # Preserve tab/multi-space split as flex row when dates or GitHub URL appear on right
-        parts = re.split(r'\\s{4,}', cleaned_plain, maxsplit=1)
+        # Preserve tab or 3+ spaces split as flex row when dates or GitHub URL appear on right
+        parts = re.split(r'(?:\t|\s{3,})', cleaned_plain, maxsplit=1)
         if len(parts) == 2:
             body_html.append(f'<div class="row"><span>{html.escape(parts[0])}</span><span>{html.escape(parts[1])}</span></div>')
         else:
@@ -123,15 +135,15 @@ close_list()
 doc_html = f"""<!doctype html>
 <html lang="en"><head><meta charset="UTF-8" />
 <style>
-  @page {{ size: A4; margin: 14mm 16mm; }}
+  @page {{ size: {page_w:.3f}in {page_h:.3f}in; margin: {mar_t:.3f}in {mar_r:.3f}in {mar_b:.3f}in {mar_l:.3f}in; }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{ font-family: '{primary_font}', Georgia, 'Times New Roman', serif; font-size: 10pt; line-height: 1.38; color: #000; background: #fff; }}
-  p {{ margin-bottom: 3px; }}
-  p.center {{ text-align: center; margin-bottom: 4px; }}
-  h2 {{ font-size: 12pt; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 2px; margin: 10px 0 6px; }}
-  .row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 3px; }}
-  ul {{ margin: 2px 0 6px 18px; }}
-  li {{ margin-bottom: 2.5px; }}
+  body {{ font-family: '{primary_font}', Georgia, 'Times New Roman', serif; font-size: 10pt; line-height: 1.32; color: #000; background: #fff; }}
+  p {{ margin-bottom: 2px; }}
+  p.center {{ text-align: center; margin-bottom: 3px; }}
+  h2 {{ font-size: 12pt; font-weight: 700; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 1.5px; margin: 8px 0 4px; }}
+  .row {{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 2px; }}
+  ul {{ margin: 2px 0 5px 18px; }}
+  li {{ margin-bottom: 2px; }}
 </style></head>
 <body>{''.join(body_html)}</body></html>"""
 
@@ -167,6 +179,6 @@ if (newestPdf && (!newestDocx || newestPdf.mtimeMs >= newestDocx.mtimeMs)) {
     copyFileSync(newestPdf.path, OUT_PDF);
     console.log(`[sync-resume] Copied exact PDF ${newestPdf.name} -> public/resume/Matthews_Nickle_Resume.pdf`);
   }
-} else if (newestDocx && newestDocx.mtimeMs > existingOutMtime) {
+} else if (newestDocx && (process.argv.includes('--force') || newestDocx.mtimeMs > existingOutMtime)) {
   convertDocxViaPythonAndEdge(newestDocx.path, OUT_PDF);
 }
